@@ -16,6 +16,28 @@ services:
       - key: ADMIN_TOKEN
         generateValue: true
 
+  # Ateliê de Papelaria — site estático com o editor da pasta papelaria/.
+  # Fica numa CDN: abre rápido e não "dorme" como os serviços gratuitos.
+  - type: web
+    name: atelie-de-papelaria
+    runtime: static
+    branch: main
+    autoDeploy: true
+    buildCommand: echo "Atelie de Papelaria - site estatico, sem etapa de build"
+    staticPublishPath: ./papelaria
+    buildFilter:
+      paths:
+        - papelaria/**
+      ignoredPaths:
+        - papelaria/**/*.md
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+
   # FJU Night — A Noite da Herança (aplicação independente na pasta fjnight/).
   # Caminhos de buildFilter são relativos à raiz do repositório.
   - type: web

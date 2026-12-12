@@ -19,6 +19,21 @@ O repositório inclui um Blueprint em `render.yaml`. Para criar o serviço públ
 
 O deploy automático está ativado: alterações novas na branch `main` iniciam novos deploys. O plano Free pode suspender o serviço após inatividade e a primeira visita seguinte pode demorar para responder.
 
+### Ateliê de Papelaria em site próprio
+
+O `render.yaml` também define o site estático **`atelie-de-papelaria`**, publicado a partir da pasta `papelaria/` da branch `main`. Por ser estático, fica numa CDN: abre rápido e não "dorme" no plano gratuito. O endereço aparece no painel do Render (algo como `https://atelie-de-papelaria.onrender.com`), e dá para ligar um domínio próprio a ele.
+
+Para criar só esse site, sem aplicar o Blueprint inteiro: no Render, escolha **New → Static Site**, selecione este repositório e preencha:
+
+| Campo | Valor |
+|---|---|
+| Branch | `main` |
+| Root Directory | deixe vazio |
+| Build Command | `echo ok` |
+| Publish Directory | `papelaria` |
+
+Novos commits na pasta `papelaria/` publicam o site de novo sozinhos. O editor também continua em `/papelaria/` no site do álbum.
+
 **Importante sobre as fotografias:** este deploy inicial publica o álbum e a trilha sonora, mesmo enquanto a coleção está vazia. O sistema atual usa arquivos no disco do servidor; o plano Free não fornece armazenamento persistente para receber e conservar fotografias entre deploys/reinicializações. Como o acervo ainda não foi recebido, isso não impede publicar agora. Antes de colocar as fotos reais, configure um armazenamento persistente apropriado ou armazenamento de objetos e teste backups e exclusão de arquivos.
 
 ## Executar localmente
