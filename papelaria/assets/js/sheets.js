@@ -87,7 +87,8 @@
         // sem marcas externas?
         const f2 = fitPaper(cands, bb.w, bb.h, bb.h, margin, pr.envOrient);
         if (!f2) {
-          return { error: `O molde aberto (${P.mmLabel(bb.w)} × ${P.mmLabel(bb.h)} mm com sangria) não cabe em ${pr.envPaper === "auto" ? "nenhum papel da lista" : P.PAPERS[pr.envPaper].label}.`, geo };
+          const where = pr.envPaper === "auto" ? "nenhum papel da lista" : P.PAPERS[pr.envPaper] ? `uma folha ${P.PAPERS[pr.envPaper].label.split(" — ")[0]}` : "o papel escolhido";
+          return { error: `O molde aberto (${P.mmLabel(bb.w)} × ${P.mmLabel(bb.h)} mm com sangria) não cabe em ${where}.`, geo };
         }
         return envelopeSheet(state, mode, Object.assign({}, overrides, { marks: false, legend: false, envPaper: f2.key, _forced: true }));
       }

@@ -7,7 +7,7 @@ Editor de papelaria personalizada para **impressão física**. Ele gera um kit c
 - **forro do envelope**, peça separada colada por dentro da aba;
 - **folha de selos adesivos** redondos, para lacrar o envelope.
 
-Os arquivos saem em **PDF vetorial, em milímetros, na escala 100%**, prontos para imprimir, recortar, dobrar e montar. Também dá para baixar **imagens PNG** do convite e de uma apresentação do conjunto montado.
+Os arquivos saem em **PDF vetorial, em milímetros, na escala 100%**, prontos para imprimir, recortar, dobrar e montar. **Todas as folhas são A4** (210 × 297 mm), inclusive o envelope aberto: nada precisa de A3. Também dá para baixar **imagens PNG** do convite e de uma apresentação do conjunto montado.
 
 ## Como abrir
 
@@ -36,8 +36,8 @@ A tela tem três áreas, como um pequeno estúdio:
 | **Envelope** | ponta da aba (em V, curva ou reta), profundidade e largura das abas, frente (rótulo, destinatário, moldura, ornamento ou monograma), verso (remetente e filetes), textura discreta e forro interno (cor, padrão e altura) |
 | **Selo** | prévia grande do selo como será impresso. Centro com **iniciais** (ex.: `H&R`, `A·B`, `M`) e a fonte delas, um dos **34 símbolos** da galeria (cruz, pomba, Bíblia, mãos em oração, coração, alianças, coroa, estrela, louros, bolo, formatura e outros) ou **sua própria imagem** com o fundo retirado automaticamente. Estilo **lacre** ou **medalhão**, metal ou **lacre colorido**, diâmetro do selo e dos adesivos e texto do anel |
 | **Fontes** | 13 famílias livres para título, destaques, texto corrido, assinatura e iniciais, com amostra no próprio texto do convite; tamanhos gerais e ajuste fino de cada texto |
-| **Medidas** | convite 15 × 21 cm, A5, 5 × 7 pol., quadrado 14 × 14 cm, 10 × 15 cm ou medida livre em mm; folga e sobreposição do envelope; ficha com envelope fechado, molde aberto, abas e folga; área imprimível e área segura |
-| **Impressão** | mostra **todas as folhas do PDF** lado a lado, em proporção (clique numa folha da lista para aproximar). Papel e **orientação** do envelope e do convite, convites por folha, sangria, margem da impressora, marcações, cor da linha de corte, o que entra no PDF completo e exportação |
+| **Medidas** | convite 10 × 15 cm, A6 (10,5 × 14,8 cm), 9 × 13 cm, quadrado 10 × 10 cm ou medida livre em mm (até 11,8 × 15 cm, para o envelope caber em A4); folga e sobreposição do envelope; ficha com envelope fechado, molde aberto, abas e folga; área imprimível e área segura |
+| **Impressão** | mostra **todas as folhas do PDF** lado a lado, em proporção (clique numa folha da lista para aproximar). Tudo em A4: **orientação** do envelope e do convite, convites por folha, sangria, margem da impressora, marcações, cor da linha de corte, o que entra no PDF completo e exportação |
 
 **Salvamento automático:** o indicador no alto mostra "Salvando…" e "Salvo". **Desfazer e refazer** ficam ao lado. Ações que apagam algo importante (restaurar o padrão, remover a imagem enviada, abrir outro projeto, aplicar um modelo) pedem confirmação, e o aviso que aparece depois oferece **Desfazer**.
 
@@ -80,31 +80,31 @@ A imagem é processada no próprio navegador e fica salva junto com o projeto.
 | Item do menu Exportar | Conteúdo |
 |---|---|
 | **PDF completo para produção** | envelope, convite, forro, selos adesivos, faca do envelope (somente linhas), hot stamping (opcional) e ficha técnica com montagem passo a passo |
-| **PDF do envelope** | molde no papel escolhido (automático: o menor papel em que o molde cabe), com legenda e régua de 50 mm |
-| **PDF do convite** | convite com sangria e marcas de corte (página ajustada), em tamanho final exato ou montado em A4, Carta, A3 ou SRA3 com quantas cópias couberem |
+| **PDF do envelope** | molde aberto numa folha A4, com legenda e régua de 50 mm |
+| **PDF do convite** | convites montados numa folha A4, com sangria e marcas de corte (2 convites de 10 × 15 cm por folha) |
 | **PDF do forro** | forro com sangria, linha de corte e dobra |
 | **PDF dos selos adesivos** | folha A4 com selos redondos e linhas de corte |
-| **Imagem do convite** | PNG a 300 dpi (15 × 21 cm = 1772 × 2480 px), para WhatsApp e redes sociais |
+| **Imagem do convite** | PNG a 300 dpi (10 × 15 cm = 1181 × 1772 px), para WhatsApp e redes sociais |
 | **Imagem de apresentação** | PNG de 2400 px com envelope fechado, aberto com forro, frente e convite |
 
 Garantias técnicas dos PDFs:
 
-- **Páginas no tamanho exato do papel, em milímetros.** Por exemplo, A3 = 297 × 420 mm. Nada é reduzido para caber.
+- **Páginas em A4, no tamanho exato, em milímetros** (210 × 297 mm, em pé ou deitada). Nada é reduzido para caber.
 - **Escala 100%:** o PDF pede ao leitor que imprima **sem ajuste de escala** (`PrintScaling = None`). Cada folha traz uma **régua de 50 mm** para conferir com uma régua de verdade.
 - **Arquivo vetorial:** os textos são convertidos em curvas. O PDF não depende de fontes instaladas e imprime nítido em qualquer resolução.
-- **Convite com `TrimBox` e `BleedBox`** na página ajustada, o padrão que as gráficas usam para refile e sangria.
 - **Sangria configurável** (padrão de 3 mm) nas bordas externas do envelope, do convite e do forro.
 
 ### Medidas do projeto padrão
 
 | Peça | Medida |
 |---|---|
-| Convite | 150 × 210 mm |
-| Envelope fechado | 220 × 160 mm (o convite entra deitado, com 5 mm de folga por lado) |
-| Molde aberto | ≈ 273 × 359 mm, impresso em **A3** |
-| Forro | ≈ 213 × 153 mm, impresso em **A4** deitado |
+| Convite | 100 × 150 mm (10 × 15 cm), 2 por folha A4 |
+| Envelope fechado | 156 × 106 mm (o convite entra deitado, com 3 mm de folga por lado) |
+| Molde aberto | ≈ 193 × 241 mm, impresso em **A4** em pé |
+| Forro | impresso em **A4** |
 | Selos adesivos | Ø 40 mm, 20 por folha A4 |
-| Convite 10 × 15 cm | envelope 156 × 106 mm, molde que **cabe em A4** |
+
+**Por que não 15 × 21 cm?** O envelope de um convite 15 × 21 cm mede 220 × 160 mm fechado, e o molde aberto (≈ 273 × 359 mm) só cabe em A3: frente e verso desse envelope juntos já têm mais área que uma folha A4. Por isso o editor trabalha com convites de até 11,8 × 15 cm, cujo envelope inteiro cabe numa A4. Projetos salvos com convites maiores passam para 10 × 15 cm ao abrir, mantendo textos e cores.
 
 ## Impressão
 

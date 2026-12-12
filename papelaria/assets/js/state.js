@@ -7,28 +7,28 @@
   const P = window.P;
   const C = () => P.color;
 
-  P.STATE_VERSION = 2;
+  P.STATE_VERSION = 3;
 
+  /*
+   * Tudo é impresso em folha A4: envelope aberto, convite, forro, selos e ficha.
+   * Por isso o convite tem de ser pequeno o bastante para o molde do envelope caber
+   * numa A4 (frente e verso de um envelope para 15 × 21 cm já passam da área de uma A4).
+   */
   P.CARD_PRESETS = {
-    "15x21": { label: "15 × 21 cm (padrão brasileiro)", w: 150, h: 210, clearance: 10 },
-    a5: { label: "A5 — 14,8 × 21 cm", w: 148, h: 210, clearance: 10 },
-    "5x7": { label: '5 × 7" — 12,7 × 17,8 cm (envelope A7)', w: 127, h: 178, clearance: 8 },
-    "14x14": { label: "Quadrado 14 × 14 cm", w: 140, h: 140, clearance: 8 },
-    "10x15": { label: "10 × 15 cm (envelope cabe em A4)", w: 100, h: 150, clearance: 6 },
+    "10x15": { label: "10 × 15 cm (padrão)", w: 100, h: 150, clearance: 6 },
+    a6: { label: "A6 — 10,5 × 14,8 cm", w: 105, h: 148, clearance: 6 },
+    "9x13": { label: "9 × 13 cm", w: 90, h: 130, clearance: 6 },
+    "10x10": { label: "Quadrado 10 × 10 cm", w: 100, h: 100, clearance: 6 },
     custom: { label: "Personalizado", w: null, h: null, clearance: null },
   };
+  /* Maior convite cujo envelope cabe em A4 (folga de 6 mm e abas no padrão). */
+  P.CARD_MAX = { long: 150, short: 118 };
 
-  /* Papéis em mm (retrato). */
+  /* Papel em mm (retrato). */
   P.PAPERS = {
     A4: { label: "A4 — 210 × 297 mm", w: 210, h: 297 },
-    letter: { label: "Carta — 216 × 279 mm", w: 215.9, h: 279.4 },
-    legal: { label: "Ofício — 216 × 356 mm", w: 215.9, h: 355.6 },
-    A3: { label: "A3 — 297 × 420 mm", w: 297, h: 420 },
-    tabloid: { label: "Tabloide — 279 × 432 mm", w: 279.4, h: 431.8 },
-    SRA3: { label: "SRA3 — 320 × 450 mm (gráfica digital)", w: 320, h: 450 },
-    superA3: { label: "Super A3 — 330 × 483 mm", w: 329, h: 483 },
   };
-  P.PAPER_ORDER = ["A4", "letter", "legal", "A3", "tabloid", "SRA3", "superA3"];
+  P.PAPER_ORDER = ["A4"];
 
   /* Metais (dourados) — sombra, médio e brilho. */
   P.GOLDS = {
@@ -199,9 +199,9 @@
     return {
       version: P.STATE_VERSION,
       card: {
-        preset: "15x21",
-        width: 150,
-        height: 210,
+        preset: "10x15",
+        width: 100,
+        height: 150,
         background: "pearl", // pearl | envelope | custom
         frame: "classic", // classic | deco | fine | none
         showMonogram: true,
@@ -245,7 +245,7 @@
         flapStyle: "v", // v | curve | straight
         flapDepth: 0.58,
         sideWidth: 0.12,
-        clearance: 10,
+        clearance: 6,
         overlap: 10,
         frontFrame: true,
         flapBorders: true,
@@ -299,9 +299,9 @@
         monogram: "cinzel",
       },
       print: {
-        envPaper: "auto",
+        envPaper: "A4", // sempre A4
         envOrient: "auto", // auto | portrait | landscape
-        cardPaper: "fit",
+        cardPaper: "A4", // sempre A4, com marcas de corte
         cardOrient: "auto",
         cardUp: "max",
         bleed: 3,
@@ -341,7 +341,37 @@
       if (s.colors) s.colors.theme = s.colors.palette === "real" ? "azul-real" : "custom";
       s.version = 2;
     }
+    if (s.version < 3) {
+      // versão 3: só papel A4 (os tamanhos de convite são conferidos por P.ensureA4)
+      s.print = Object.assign({}, s.print, { envPaper: "A4", cardPaper: "A4" });
+      s.version = 3;
+    }
     return s;
+  };
+
+  /*
+   * Garante que tudo sai em A4. Se o envelope não couber numa folha A4, tenta a folga
+   * padrão e as abas padrão; se ainda não couber, volta ao convite 10 × 15 cm.
+   * Retorna o que foi preciso mudar ("" quando nada mudou).
+   */
+  P.ensureA4 = function (st) {
+    st.print.envPaper = "A4";
+    st.print.cardPaper = "A4";
+    st.print.envOrient = "auto"; // numa A4 o molde do envelope só cabe em pé
+    if (!st.card.preset || !P.CARD_PRESETS[st.card.preset]) st.card.preset = "custom";
+    const fits = () => !P.sheets.envelopeSheet(st, "art", { envPaper: "A4" }).error;
+    if (fits()) return "";
+    if (+st.envelope.clearance > 6) {
+      st.envelope.clearance = 6;
+      if (fits()) return "folga";
+    }
+    const d = P.defaults().envelope;
+    Object.assign(st.envelope, { flapDepth: d.flapDepth, sideWidth: d.sideWidth, overlap: d.overlap });
+    if (fits()) return "abas";
+    const pr = P.CARD_PRESETS["10x15"];
+    Object.assign(st.card, { preset: "10x15", width: pr.w, height: pr.h });
+    st.envelope.clearance = pr.clearance;
+    return "tamanho";
   };
 
   /* Tamanho do envelope fechado a partir do convite (o convite entra deitado). */

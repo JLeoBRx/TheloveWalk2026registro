@@ -404,21 +404,22 @@
 
           <!-- MEDIDAS -->
           <section class="tool" data-tool="medidas">
-            <header class="tool-head"><h2>Medidas</h2><p>Tudo em milímetros. O envelope é calculado a partir do convite.</p></header>
+            <header class="tool-head"><h2>Medidas</h2><p>Tudo em milímetros. O envelope é calculado a partir do convite e sai sempre numa folha A4.</p></header>
             <details class="sec" open>
               <summary><span class="sec-t">Convite</span><span class="sum" data-sum="cardsize"></span></summary>
               <div class="sec-b">
                 <div class="presets" id="presets"></div>
                 <div class="row2">
-                  <label class="field"><span class="lbl">Largura</span><span class="unit"><input type="number" id="f-cw" min="70" max="250" step="1" data-bind="card.width" data-custom-size><i>mm</i></span></label>
-                  <label class="field"><span class="lbl">Altura</span><span class="unit"><input type="number" id="f-ch" min="70" max="300" step="1" data-bind="card.height" data-custom-size><i>mm</i></span></label>
+                  <label class="field"><span class="lbl">Largura</span><span class="unit"><input type="number" id="f-cw" min="60" max="150" step="1" data-bind="card.width" data-custom-size><i>mm</i></span></label>
+                  <label class="field"><span class="lbl">Altura</span><span class="unit"><input type="number" id="f-ch" min="60" max="150" step="1" data-bind="card.height" data-custom-size><i>mm</i></span></label>
                 </div>
+                <p class="hint">Para o envelope caber numa folha A4: lado maior até 15 cm e lado menor até 11,8 cm.</p>
               </div>
             </details>
             <details class="sec" open>
               <summary><span class="sec-t">Envelope</span></summary>
               <div class="sec-b">
-                <label class="field range"><span class="lbl">Folga para o convite <output data-for="envelope.clearance" data-format="clearance"></output></span><input type="range" min="4" max="20" step="1" data-bind="envelope.clearance"></label>
+                <label class="field range"><span class="lbl">Folga para o convite <output data-for="envelope.clearance" data-format="clearance"></output></span><input type="range" min="4" max="12" step="1" data-bind="envelope.clearance"></label>
                 <label class="field range"><span class="lbl">Sobreposição no fechamento <output data-for="envelope.overlap" data-format="mm"></output></span><input type="range" min="6" max="24" step="1" data-bind="envelope.overlap"></label>
                 <dl class="specs" id="sizeInfo"></dl>
               </div>
@@ -434,7 +435,7 @@
 
           <!-- IMPRESSÃO -->
           <section class="tool" data-tool="impressao">
-            <header class="tool-head"><h2>Impressão</h2><p>Folhas em tamanho real (escala 100%), prontas para a gráfica.</p></header>
+            <header class="tool-head"><h2>Impressão</h2><p>Todas as folhas em A4, em tamanho real (escala 100%).</p></header>
             <details class="sec" open>
               <summary><span class="sec-t">Folhas do projeto</span><span class="sum" data-sum="pages"></span></summary>
               <div class="sec-b"><ol class="pages" id="pageList"></ol></div>
@@ -442,28 +443,21 @@
             <details class="sec">
               <summary><span class="sec-t">Papel do envelope</span><span class="sum" data-sum="envpaper"></span></summary>
               <div class="sec-b">
-                <label class="field"><span class="lbl">Tamanho da folha</span><select id="envPaperSelect" data-bind="print.envPaper"></select></label>
-                <div class="field"><span class="lbl">Orientação</span>
-                  <div class="seg" data-bind="print.envOrient">
-                    <button type="button" data-value="auto">Automática</button>
-                    <button type="button" data-value="portrait">Retrato</button>
-                    <button type="button" data-value="landscape">Paisagem</button>
-                  </div>
-                </div>
+                <p class="hint">Folha A4 em pé (210 × 297 mm). O molde aberto, a legenda e a régua de 50 mm ficam na mesma folha.</p>
               </div>
             </details>
             <details class="sec">
               <summary><span class="sec-t">Papel do convite</span><span class="sum" data-sum="cardpaper"></span></summary>
               <div class="sec-b">
-                <label class="field"><span class="lbl">Tamanho da folha</span><select id="cardPaperSelect" data-bind="print.cardPaper"></select></label>
-                <div class="field" data-hide-if="print.cardPaper=fit"><span class="lbl">Orientação</span>
+                <p class="hint">Folha A4 com marcas de corte e sangria em volta de cada convite.</p>
+                <div class="field"><span class="lbl">Orientação</span>
                   <div class="seg" data-bind="print.cardOrient">
                     <button type="button" data-value="auto">Automática</button>
                     <button type="button" data-value="portrait">Retrato</button>
                     <button type="button" data-value="landscape">Paisagem</button>
                   </div>
                 </div>
-                <div class="field" data-show-if="print.cardPaper!=fit" data-hide-if="print.cardPaper=exact"><span class="lbl">Convites por folha</span>
+                <div class="field"><span class="lbl">Convites por folha</span>
                   <div class="seg" data-bind="print.cardUp">
                     <button type="button" data-value="max">O máximo</button>
                     <button type="button" data-value="one">Um</button>

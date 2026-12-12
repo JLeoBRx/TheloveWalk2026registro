@@ -58,6 +58,13 @@
   }
 
   let state = load();
+  // tudo sai em A4: projetos antigos com convite grande demais são ajustados ao abrir
+  let a4Fix = "";
+  try {
+    a4Fix = P.ensureA4(state);
+  } catch (e) {
+    /* sem desenho disponível: segue como está */
+  }
   const ui = Object.assign({ tool: "cores", step: "envelope", extra: "liner", cardView: "card", tplCat: "all" }, readJson(UI_KEY, {}));
   if (!TOOLS.includes(ui.tool)) ui.tool = "cores";
   if (!STEPS.includes(ui.step)) ui.step = "envelope";
@@ -376,17 +383,6 @@
   }
 
   /* ---------- componentes montados por script ---------- */
-  function buildSelects() {
-    $("#envPaperSelect").innerHTML =
-      `<option value="auto">Automático · o menor em que o molde cabe</option>` +
-      P.PAPER_ORDER.map((k) => `<option value="${k}">${esc(P.PAPERS[k].label)}</option>`).join("") +
-      `<option value="fit">Ajustado ao molde (arquivo para gráfica)</option>`;
-    $("#cardPaperSelect").innerHTML =
-      `<option value="fit">Ajustado · convite, sangria e marcas de corte</option>` +
-      `<option value="exact">Tamanho final exato (papel já cortado)</option>` +
-      ["A4", "letter", "A3", "SRA3"].map((k) => `<option value="${k}">${esc(P.PAPERS[k].label)} com marcas de corte</option>`).join("");
-  }
-
   const familyFor = (key, role) => (state.card.familyOf && state.card.familyOf[key]) || state.fonts[role];
   function fontName(id) {
     const f = P.type.families().find((x) => x.id === id);
@@ -874,12 +870,11 @@
 
   /* ---------- medidas ---------- */
   const PRESET_SHORT = {
-    "15x21": ["15 × 21", "padrão"],
-    a5: ["A5", "14,8 × 21"],
-    "5x7": ["5 × 7 pol.", "12,7 × 17,8"],
-    "14x14": ["14 × 14", "quadrado"],
-    "10x15": ["10 × 15", "cabe em A4"],
-    custom: ["Livre", "personalizado"],
+    "10x15": ["10 × 15", "padrão"],
+    a6: ["A6", "10,5 × 14,8"],
+    "9x13": ["9 × 13", "pequeno"],
+    "10x10": ["10 × 10", "quadrado"],
+    custom: ["Livre", "até 11,8 × 15"],
   };
   function buildPresets() {
     const box = $("#presets");
@@ -1632,10 +1627,10 @@
         sh = Object.assign(P.scene.mockup(state, layout), { bare: true });
       } else sh = ui.extra === "stickers" ? P.sheets.stickerSheet(state, "art") : P.sheets.linerSheet(state, "art");
       if (!sh) throw new Error("prévia indisponível");
-      if (sh.error) throw new Error(sh.error);
+      if (sh.error) throw Object.assign(new Error(sh.error), { expected: true });
       place(sh);
     } catch (e) {
-      console.error(e);
+      if (!e.expected) console.error(e); // avisos de medida já aparecem na verificação
       const host = $("#sheet");
       host.className = "board";
       host.style.width = host.style.height = "";
@@ -1676,7 +1671,8 @@
     const geo = env.geo || P.envelope.geometry(state, 0);
     const cw = +state.card.width, ch = +state.card.height;
     let html = "";
-    if (mode === "envelope") html = `Envelope fechado <b>${mm(geo.W)} × ${mm(geo.H)} mm</b> · molde aberto <b>${mm(geo.bbox.w)} × ${mm(geo.bbox.h)} mm</b> · folha <b>${esc(paperName(env))}</b>`;
+    if (mode === "envelope")
+      html = `Envelope fechado <b>${mm(geo.W)} × ${mm(geo.H)} mm</b> · molde aberto <b>${mm(geo.bbox.w)} × ${mm(geo.bbox.h)} mm</b> · ${env.error ? "<b>não cabe em A4</b>" : `folha <b>${esc(paperName(env))}</b>`}`;
     else if (mode === "card")
       html =
         ui.cardView === "sheet" && !crd.error
@@ -1701,7 +1697,7 @@
     const items = [];
     const add = (level, msg) => items.push({ level, msg });
     const geo = env.geo || P.envelope.geometry(state, 0);
-    if (env.error) add("err", esc(env.error) + " Escolha um papel maior ou “Ajustado ao molde” em Impressão.");
+    if (env.error) add("err", esc(env.error) + ` Use um convite de até ${mm(P.CARD_MAX.short / 10)} × ${mm(P.CARD_MAX.long / 10)} cm em Medidas, ou diminua a folga e as abas.`);
     else if (env.forced) add("warn", `O molde cabe em ${esc(paperName(env))}, mas sem espaço para marcas externas e legenda.`);
     else add("", `Envelope em escala 100% na folha ${esc(paperName(env))}, com margem de pelo menos ${mm(state.print.minMargin)} mm.`);
 
@@ -1895,6 +1891,11 @@
 
   /* menus Projeto e Exportar */
   const MENUS = [["#projectBtn", "#projectMenu"], ["#exportBtn", "#exportMenu"]];
+  const A4_MSG = {
+    folga: "Para o envelope caber numa folha A4, a folga do convite voltou para 6 mm.",
+    abas: "Para o envelope caber numa folha A4, as abas voltaram ao tamanho padrão.",
+    tamanho: "Tudo agora sai em folha A4: o convite passou para 10 × 15 cm, o maior padrão cujo envelope cabe em A4. Ajuste em Medidas.",
+  };
   function closeMenus() {
     for (const [b, m] of MENUS) {
       const menu = $(m);
@@ -1974,9 +1975,10 @@
       const ok = await modal({ title: "Abrir este projeto?", html: `<p>“${esc(file.name)}” vai substituir o projeto atual. Se mudar de ideia, use desfazer.</p>`, ok: "Abrir projeto" });
       if (!ok) return;
       state = next;
+      const fix = P.ensureA4(state);
       changed();
       render();
-      toast("Projeto aberto.", 3000);
+      toast(fix ? A4_MSG[fix] : "Projeto aberto.", fix ? 9000 : 3000);
     };
     fr.readAsText(file);
   }
@@ -2124,7 +2126,6 @@
         if (note) note.hidden = false;
       });
     }
-    buildSelects();
     buildTextItems();
     buildFontRoles();
     buildFontPickers();
@@ -2271,6 +2272,10 @@
 
     showTool(ui.tool, { keepStep: true, open: false });
     setSaveState("saved", "Salvamento automático neste navegador");
+    if (a4Fix) {
+      toast(A4_MSG[a4Fix], 9000);
+      persist();
+    }
     sync();
     pushNow();
     render();
