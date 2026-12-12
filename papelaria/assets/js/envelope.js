@@ -192,14 +192,30 @@
     return Object.assign({}, sp, { size: (sp.size * maxW) / w });
   }
 
+  /*
+   * O que aparece no envelope. "Só o envelope" (plain) deixa apenas a cor e a textura
+   * do papel; as demais chaves ligam e desligam destinatário, remetente e selo.
+   */
+  function show(st) {
+    const e = st.envelope, plain = !!e.plain;
+    return {
+      decor: !plain,
+      recipient: !plain && e.showRecipient !== false,
+      sender: !plain && e.showSender !== false && !!String(e.sender || "").trim(),
+      seal: !plain && e.showSeal !== false,
+      borders: !plain && !!e.flapBorders,
+    };
+  }
+
   /* Frente (corpo): moldura, ornamento e destinatário. */
   function frontArt(ctx, geo) {
     const st = ctx.state, e = st.envelope, c = st.colors, f = st.fonts;
     const { W, H } = geo;
+    const vis = show(st);
     let out = "";
     if (ctx.art) out += `<rect x="0" y="0" width="${P.n(W)}" height="${P.n(H)}" fill="${bodyGradient(ctx, W, H)}"/>`;
     const m = Math.max(6.5, Math.min(W, H) * 0.045);
-    if (e.frontFrame) {
+    if (e.frontFrame && vis.decor) {
       if (ctx.art) {
         out += `<rect x="${P.n(m)}" y="${P.n(m)}" width="${P.n(W - 2 * m)}" height="${P.n(H - 2 * m)}" fill="none" stroke="${c.light}" stroke-width="0.22"/>`;
         out += `<rect x="${P.n(m + 1.3)}" y="${P.n(m + 1.3)}" width="${P.n(W - 2 * m - 2.6)}" height="${P.n(H - 2 * m - 2.6)}" fill="none" stroke="${c.light}" stroke-width="0.1" opacity="0.7"/>`;
@@ -210,7 +226,7 @@
       }
     }
     const cx = W / 2;
-    if (ctx.art || ctx.foil) {
+    if ((ctx.art || ctx.foil) && vis.decor) {
       const style = st.card.divider && st.card.divider !== "none" ? st.card.divider : "diamond";
       if (e.frontMonogram && String(st.seal.initials || "").trim()) {
         const D = Math.min(st.card.monogramStyle === "laurel" ? 30 : 22, H * 0.19);
@@ -221,6 +237,7 @@
     }
 
     // destinatário
+    if (!vis.recipient) return out;
     const label = String(e.recipientLabel || "").trim();
     const name = String(e.recipient || "").trim();
     const capsSp = { font: f.caps, variant: "regular", size: P.pt(7.2), tracking: 0.32, upper: true };
@@ -255,7 +272,7 @@
     if (ctx.art) {
       const fill = name === "left" ? flapGradient(ctx, 0, H / 2, -s, H / 2) : flapGradient(ctx, W, H / 2, W + s, H / 2);
       out += `<path d="${G().d(poly)}" fill="${fill}"/>`;
-      if (ctx.state.envelope.flapBorders)
+      if (show(ctx.state).borders)
         out += `<path d="${flapBorder(exact, 3.4, 1.2)}" fill="none" stroke="${c.light}" stroke-width="0.18" opacity="0.85"/>`;
     }
     return out;
@@ -267,11 +284,12 @@
     let out = "";
     if (ctx.art) {
       out += `<path d="${G().d(geo.bleedPoly.bottom)}" fill="${flapGradient(ctx, W / 2, H, W / 2, H + hb)}"/>`;
-      if (st.envelope.flapBorders)
+      const vis = show(st);
+      if (vis.borders)
         out += `<path d="${flapBorder(geo.flaps.bottom, 3.4, 1.2)}" fill="none" stroke="${c.light}" stroke-width="0.18" opacity="0.85"/>`;
       // remetente (girado 180°: aparece de pé no verso montado)
       const sender = String(st.envelope.sender || "").trim();
-      if (sender) {
+      if (vis.sender) {
         const yc = H + 11;
         const maxW = W - 2 * geo.c - 24;
         const sp = fitLine(sender, { font: st.fonts.caps, variant: "regular", size: P.pt(6.6), tracking: 0.22, upper: true }, maxW);
@@ -287,14 +305,15 @@
     const st = ctx.state, c = st.colors;
     const { W, depth } = geo;
     let out = "";
+    const vis = show(st);
     if (ctx.art) out += `<path d="${G().d(geo.bleedPoly.top)}" fill="${flapGradient(ctx, W / 2, 0, W / 2, -depth)}"/>`;
-    if (st.envelope.flapBorders && (ctx.art || ctx.foil)) {
+    if (vis.borders && (ctx.art || ctx.foil)) {
       out += `<path d="${flapBorder(geo.flaps.top, 4.2, 1.4)}" fill="none" stroke="${ctx.goldLine()}" stroke-width="0.32"/>`;
       if (ctx.art)
         out += `<path d="${flapBorder(geo.flaps.top, 5.6, 2.6)}" fill="none" stroke="${c.light}" stroke-width="0.12" opacity="0.7"/>`;
     }
     // selo (lacre colorido não entra no arquivo de hot stamping)
-    if (ctx.art || (ctx.foil && st.colors.sealMode !== "wax")) {
+    if (vis.seal && (ctx.art || (ctx.foil && st.colors.sealMode !== "wax"))) {
       const sl = geo.seal;
       out += `<g transform="translate(${P.n(sl.x)} ${P.n(sl.y)}) rotate(180)">${P.seal.render(ctx, sl.r * 2)}</g>`;
     }
@@ -386,12 +405,13 @@
       const hit = (field, x, y, w, h) =>
         `<rect class="hit" data-field="${field}" x="${P.n(x)}" y="${P.n(y)}" width="${P.n(w)}" height="${P.n(h)}" rx="1.5" fill="#2454A4" fill-opacity="0"/>`;
       const lineW = Math.min(W * 0.5, 110);
-      out += hit("@envelope", W / 2 - 32, H * 0.3 - 7, 64, 14);
-      out += hit("envelope.recipient", W / 2 - lineW / 2 - 5, H * 0.4, lineW + 10, H * 0.31);
+      const vis = show(ctx.state);
+      if (vis.decor) out += hit("@envelope", W / 2 - 32, H * 0.3 - 7, 64, 14);
+      if (vis.recipient) out += hit("envelope.recipient", W / 2 - lineW / 2 - 5, H * 0.4, lineW + 10, H * 0.31);
       const sw = Math.max(40, W - 2 * geo.c - 24);
-      out += hit("envelope.sender", W / 2 - sw / 2, H + 5, sw, 12);
+      if (vis.sender) out += hit("envelope.sender", W / 2 - sw / 2, H + 5, sw, 12);
       const sl = geo.seal;
-      out += `<circle class="hit" data-field="@selo" cx="${P.n(sl.x)}" cy="${P.n(sl.y)}" r="${P.n(sl.r + 1.5)}" fill="#2454A4" fill-opacity="0"/>`;
+      if (vis.seal) out += `<circle class="hit" data-field="@selo" cx="${P.n(sl.x)}" cy="${P.n(sl.y)}" r="${P.n(sl.r + 1.5)}" fill="#2454A4" fill-opacity="0"/>`;
     }
     return out;
   }
@@ -504,5 +524,5 @@
     return { front, back, open, openTop: -geo.depth };
   }
 
-  P.envelope = { geometry, render, mockup, liner, linerArt };
+  P.envelope = { geometry, render, mockup, liner, linerArt, show };
 })();

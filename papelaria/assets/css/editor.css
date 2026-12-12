@@ -271,6 +271,7 @@ svg use { pointer-events: none; }
 .tool-head h2 { margin: 0; font: 500 25px/1.1 var(--display); color: var(--navy); letter-spacing: 0; }
 .tool-head p { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; text-wrap: pretty; }
 
+.tool-lead { display: grid; gap: 6px; padding: 0 22px 18px; }
 .sec { border-top: 1px solid var(--line); }
 .sec summary {
   list-style: none;

@@ -251,6 +251,10 @@
         flapBorders: true,
         frontOrnament: true,
         frontMonogram: false,
+        plain: false, // "só o envelope": sem textos, enfeites nem selo
+        showRecipient: true, // rótulo e linhas (ou nome) do destinatário na frente
+        showSender: true, // remetente na aba de baixo
+        showSeal: true, // selo impresso na aba de cima
         pattern: "lattice", // none | lattice | pinstripe | dots
         patternOpacity: 0.07,
       },

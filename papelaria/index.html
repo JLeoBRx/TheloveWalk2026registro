@@ -222,11 +222,13 @@
             <details class="sec" data-sec="envtext">
               <summary><span class="sec-t">Envelope</span></summary>
               <div class="sec-b">
-                <div class="row2">
+                <p class="hint" data-show-if="envelope.plain=true">O envelope está como <b>Só o envelope</b>, sem textos. Mude na ferramenta <button type="button" class="link" data-goto="envelope">Envelope</button>.</p>
+                <div class="row2" data-show-if="envelope.showRecipient=true" data-hide-if="envelope.plain=true">
                   <label class="field"><span class="lbl">Rótulo da frente</span><input type="text" id="t-reclabel" data-bind="envelope.recipientLabel"></label>
                   <label class="field"><span class="lbl">Destinatário</span><input type="text" id="t-recipient" data-bind="envelope.recipient" placeholder="vazio = linha para escrever"></label>
                 </div>
-                <label class="field"><span class="lbl">Remetente <em>no verso</em></span><input type="text" id="t-sender" data-bind="envelope.sender"></label>
+                <label class="field" data-show-if="envelope.showSender=true" data-hide-if="envelope.plain=true"><span class="lbl">Remetente <em>no verso</em></span><input type="text" id="t-sender" data-bind="envelope.sender"></label>
+                <label class="switch" data-hide-if="envelope.plain=true"><input type="checkbox" id="t-showsender" data-bind="envelope.showSender"><span class="track"></span><span>Remetente no verso</span></label>
               </div>
             </details>
           </section>
@@ -263,6 +265,10 @@
           <!-- ENVELOPE -->
           <section class="tool" data-tool="envelope">
             <header class="tool-head"><h2>Envelope</h2><p>Formato das abas, frente, verso e forro.</p></header>
+            <div class="tool-lead">
+              <label class="switch"><input type="checkbox" id="e-plain" data-bind="envelope.plain"><span class="track"></span><span>Só o envelope</span></label>
+              <p class="hint">Fica só a cor e a textura do papel: sem destinatário, remetente, enfeites nem selo.</p>
+            </div>
             <details class="sec" open>
               <summary><span class="sec-t">Aba superior</span><span class="sum" data-sum="flap"></span></summary>
               <div class="sec-b">
@@ -271,10 +277,11 @@
                 <label class="field range"><span class="lbl">Abas laterais <output data-for="envelope.sideWidth" data-format="sidemm"></output></span><input type="range" min="0.07" max="0.2" step="0.005" data-bind="envelope.sideWidth"></label>
               </div>
             </details>
-            <details class="sec" data-sec="front">
-              <summary><span class="sec-t">Frente</span></summary>
+            <details class="sec" data-sec="front" data-hide-if="envelope.plain=true">
+              <summary><span class="sec-t">Frente</span><span class="sum" data-sum="envfront"></span></summary>
               <div class="sec-b">
-                <div class="row2">
+                <label class="switch"><input type="checkbox" id="e-showrec" data-bind="envelope.showRecipient"><span class="track"></span><span>Destinatário</span></label>
+                <div class="row2" data-show-if="envelope.showRecipient=true">
                   <label class="field"><span class="lbl">Rótulo</span><input type="text" id="e-reclabel" data-bind="envelope.recipientLabel"></label>
                   <label class="field"><span class="lbl">Destinatário</span><input type="text" id="e-recipient" data-bind="envelope.recipient" placeholder="vazio = linha"></label>
                 </div>
@@ -283,10 +290,13 @@
                 <label class="switch"><input type="checkbox" id="e-mono" data-bind="envelope.frontMonogram"><span class="track"></span><span>Monograma no lugar do ornamento</span></label>
               </div>
             </details>
-            <details class="sec" data-sec="back">
-              <summary><span class="sec-t">Verso</span></summary>
+            <details class="sec" data-sec="back" data-hide-if="envelope.plain=true">
+              <summary><span class="sec-t">Verso</span><span class="sum" data-sum="envback"></span></summary>
               <div class="sec-b">
-                <label class="field"><span class="lbl">Remetente <em>na aba inferior</em></span><input type="text" id="e-sender" data-bind="envelope.sender"></label>
+                <label class="switch"><input type="checkbox" id="e-showsender" data-bind="envelope.showSender"><span class="track"></span><span>Remetente na aba de baixo</span></label>
+                <label class="field" data-show-if="envelope.showSender=true"><span class="lbl">Remetente</span><input type="text" id="e-sender" data-bind="envelope.sender"></label>
+                <label class="switch"><input type="checkbox" id="e-showseal" data-bind="envelope.showSeal"><span class="track"></span><span>Selo impresso na aba de cima</span></label>
+                <p class="hint" data-show-if="envelope.showSeal=false">Sem o selo impresso, feche com um selo adesivo ou fita dupla face.</p>
                 <label class="switch"><input type="checkbox" id="e-borders" data-bind="envelope.flapBorders"><span class="track"></span><span>Filetes nas abas</span></label>
               </div>
             </details>

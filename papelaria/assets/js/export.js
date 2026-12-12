@@ -33,7 +33,7 @@
     const D = geo.depth;
     const m = 14, gap = 20, lab = 12;
     const pieces = {
-      back: { w: W, h: H, svg: mk.back, label: "Verso · fechado com o selo" },
+      back: { w: W, h: H, svg: mk.back, label: P.envelope.show(state).seal ? "Verso · fechado com o selo" : "Verso · fechado" },
       open: { w: W, h: H + D, oy: D, svg: mk.open, label: state.print.liner ? "Aberto · com forro" : "Aberto" },
       front: { w: W, h: H, svg: mk.front, label: "Frente do envelope" },
       card: { w: cw, h: ch, svg: `<g clip-path="url(#${cclip})">${cr.svg}</g>`, label: "Convite" },

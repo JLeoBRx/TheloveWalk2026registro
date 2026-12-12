@@ -365,6 +365,9 @@
     setSum("divider", optLabel("divider", cd.divider));
     setSum("mono", cd.showMonogram ? optLabel("mono", cd.monogramStyle) : "Desligado");
     setSum("flap", optLabel("flap", state.envelope.flapStyle));
+    const ev = state.envelope;
+    setSum("envfront", ev.showRecipient ? "Com destinatário" : "Sem destinatário");
+    setSum("envback", [ev.showSender && String(ev.sender || "").trim() ? "remetente" : "", ev.showSeal ? "selo" : ""].filter(Boolean).join(" e ").replace(/^./, (c) => c.toUpperCase()) || "Liso");
     setSum("pattern", optLabel("pattern", state.envelope.pattern));
     setSum("liner", optLabel("liner", state.liner.pattern));
     const sym = P.SYMBOLS && P.SYMBOLS[s.icon];
@@ -1716,7 +1719,8 @@
     if (contrast(c.cardText, bg) < 3) add("warn", "Pouco contraste entre o texto e o fundo do convite. Use “Ajustar o texto ao fundo” em Cores.");
     if (contrast(c.light, P.envelopeMid(state)) < 1.8) add("warn", "Os detalhes do envelope quase não aparecem sobre o fundo. Escolha um tom mais claro ou mais escuro em Cores.");
 
-    if (!geo.seal.fits) add("warn", "O selo está grande para a aba superior. Reduza o diâmetro em Selo ou aprofunde a aba em Envelope.");
+    if (!P.envelope.show(state).seal) add("", "Sem selo impresso na aba: feche com um selo adesivo ou fita dupla face.");
+    else if (!geo.seal.fits) add("warn", "O selo está grande para a aba superior. Reduza o diâmetro em Selo ou aprofunde a aba em Envelope.");
     else add("", `Selo de ${mm(geo.seal.r * 2)} mm dentro da aba, girado para ficar de pé no verso.`);
 
     if (geo.glue.length < 2) add("warn", "Abas laterais estreitas: pouca área para cola. Aumente a largura das abas em Envelope.");
