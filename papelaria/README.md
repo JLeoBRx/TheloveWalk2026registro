@@ -13,6 +13,8 @@ Os arquivos saem em **PDF vetorial, em milímetros, na escala 100%**, prontos pa
 
 Abra `papelaria/index.html` com um duplo clique. O editor funciona **offline e sem instalar nada**: bibliotecas e fontes já estão na pasta.
 
+**Arquivo único:** `papelaria/atelie-de-papelaria.html` é o editor inteiro num arquivo só, com estilos, fontes, bibliotecas e código embutidos (cerca de 2 MB). Abre com dois cliques em qualquer computador, sem a pasta `assets/` e sem internet, e pode ser enviado para outras pessoas ou publicado em qualquer hospedagem. Depois de mudar o editor, gere de novo com `node tools/build-single-html.mjs` (dentro da pasta `papelaria/`).
+
 O mesmo editor também funciona publicado como página online (Artifact do claude.ai). Online, ao exportar, a plataforma mostra uma confirmação com o nome e o tamanho do arquivo antes de salvar.
 
 Use Chrome, Edge, Firefox ou Safari em versão recente. As alterações ficam salvas no navegador. Para guardar ou levar o projeto a outro computador, use **Projeto › Salvar arquivo do projeto** (gera um `.json`) e depois **Projeto › Abrir arquivo do projeto**. Projetos salvos nas versões anteriores abrem normalmente.
@@ -135,6 +137,7 @@ As medidas das abas são calculadas para que o verso fique totalmente fechado. A
 ```
 papelaria/
 ├── index.html              editor
+├── atelie-de-papelaria.html o editor num arquivo só (gerado por tools/build-single-html.mjs)
 ├── assets/css/editor.css   interface (cores, tipografia, componentes e telas menores)
 ├── assets/css/ui-fonts.css fontes da interface, embutidas (gerado por tools/build-ui-fonts.mjs)
 ├── assets/js/
@@ -158,6 +161,7 @@ papelaria/
 ├── assets/fonts/           fontes embutidas (SIL Open Font License) e licenças
 ├── tools/build-fonts.mjs   regenera assets/fonts/fonts-data.js
 ├── tools/build-ui-fonts.mjs regenera assets/css/ui-fonts.css
+├── tools/build-single-html.mjs gera atelie-de-papelaria.html
 └── tools/build-symbols.mjs regenera assets/js/symbols.js
 ```
 
